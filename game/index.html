@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOAM AND LANTERN — a 28-day garden</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #2e2118;
+    --paper: #fdf6e3;
+    --panel: #fffaf0;
+    --edge: #d9c49a;
+    --soil-dry: #b08954;
+    --soil-moist: #8a5a33;
+    --soil-wet: #5d3a1e;
+    --leaf: #3f9e4d;
+    --gold: #e8a812;
+    --berry: #e0455a;
+    --sky: #7ec8e3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #bfe3f2 0%, #e8f3d8 55%, #f3e5c3 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  #garden-frame {
+    position: relative;
+    width: min(1280px, 100%);
+    background: var(--paper);
+    border: 2px solid var(--edge);
+    border-radius: 16px;
+    box-shadow: 0 16px 50px rgba(80, 60, 20, 0.25);
+    padding: 12px 16px 14px;
+  }
+  #top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  #game-name { font-size: 27px; font-weight: 900; letter-spacing: 2px; color: #6b4423; }
+  #game-name span { color: var(--leaf); }
+  #season-line { font-size: 19px; font-weight: 800; color: #6b4423; }
+  #season-line .bonus { color: var(--berry); }
+  #weather-line { font-size: 15px; font-weight: 700; color: #33617d; }
+  #calendar-strip {
+    display: grid;
+    grid-template-columns: repeat(28, 1fr);
+    gap: 3px;
+    margin: 9px 0 12px;
+  }
+  .cal-day {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 0 3px;
+    border-radius: 6px;
+    border: 1px solid var(--edge);
+    background: #fff;
+    color: #8a744e;
+  }
+  .cal-day.spring { background: #e4f5dc; }
+  .cal-day.summer { background: #fff3c4; }
+  .cal-day.autumn { background: #ffe3c2; }
+  .cal-day.winter { background: #e2eef7; }
+  .cal-day.past { opacity: 0.45; }
+  .cal-day.today { outline: 3px solid var(--berry); color: var(--ink); }
+  #main-row { display: flex; gap: 14px; align-items: stretch; }
+  #beds-wrap { flex: 1 1 auto; position: relative; }
+  #beds-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .bed {
+    position: relative;
+    border: 2px solid #a97c50;
+    border-radius: 10px;
+    min-height: 152px;
+    padding: 4px 4px 2px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.08s ease;
+  }
+  .bed:hover { transform: translateY(-2px); }
+  .bed.moisture-0 { background: linear-gradient(180deg, #c49a63, var(--soil-dry)); }
+  .bed.moisture-1 { background: linear-gradient(180deg, #a06a3b, var(--soil-moist)); }
+  .bed.moisture-2 { background: linear-gradient(180deg, #6e4525, var(--soil-wet)); }
+  .bed .plant { display: block; margin: 2px auto 0; }
+  .bed .bed-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff8ea;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    padding: 1px 3px 2px;
+  }
+  .bed .dry-flag { color: #ffd166; }
+  .bed .ripe-flag { color: #b6ffb0; }
+  #tool-cursor {
+    position: absolute;
+    width: 66px;
+    height: 66px;
+    pointer-events: none;
+    z-index: 5;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
+  }
+  #side-panel {
+    flex: 0 0 330px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-card {
+    background: var(--panel);
+    border: 2px solid var(--edge);
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+  .panel-card h3 {
+    margin: 0 0 7px;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    color: #6b4423;
+  }
+  .tool-row { display: flex; flex-direction: column; gap: 6px; }
+  .tool-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid var(--edge);
+    border-radius: 10px;
+    padding: 6px 9px;
+    cursor: pointer;
+  }
+  .tool-btn .tool-icon { flex: 0 0 34px; height: 34px; }
+  .tool-btn .tool-sub { font-size: 12px; font-weight: 700; color: #8a744e; }
+  .tool-btn.selected { border-color: var(--leaf); background: #eef9e6; box-shadow: 0 0 0 2px rgba(63,158,77,0.25); }
+  .tool-btn:disabled { opacity: 0.45; cursor: default; }
+  .inv-line { display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; padding: 2px 0; }
+  .inv-line .count { color: #6b4423; }
+  #coins-line { font-size: 20px; font-weight: 900; color: #9a6b00; }
+  #energy-line { font-size: 15px; font-weight: 800; }
+  .energy-pips { letter-spacing: 2px; color: var(--gold); font-size: 15px; }
+  #end-day-btn {
+    font: inherit;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #fff;
+    background: linear-gradient(180deg, #57b368, #3f9e4d);
+    border: 2px solid #2e7d3c;
+    border-radius: 12px;
+    padding: 11px;
+    cursor: pointer;
+    width: 100%;
+  }
+  #end-day-btn:hover { filter: brightness(1.07); }
+  .shop-row { display: flex; gap: 6px; }
+  .buy-btn {
+    flex: 1;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    background: #fff;
+    border: 2px solid var(--edge);
+    border-radius: 9px;
+    padding: 6px 2px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .buy-btn:disabled { opacity: 0.45; cursor: default; }
+  #sell-btn {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    width: 100%;
+    background: linear-gradient(180deg, #ffd166, #e8a812);
+    border: 2px solid #b97e06;
+    border-radius: 10px;
+    padding: 8px;
+    cursor: pointer;
+    color: #4a3200;
+    margin-top: 6px;
+  }
+  #garden-log { font-size: 13px; font-weight: 700; color: #5d4a2f; min-height: 54px; line-height: 1.45; }
+  #planner-card {
+    margin-top: 12px;
+    background: var(--panel);
+    border: 2px solid var(--edge);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  #planner-card h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: 1.5px; color: #6b4423; }
+  .planner-row {
+    display: grid;
+    grid-template-columns: 150px 1fr 170px 130px;
+    gap: 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #5d4a2f;
+    padding: 4px 0;
+    border-top: 1px dashed var(--edge);
+  }
+  .planner-row b { color: var(--ink); }
+  .planner-bonus { color: var(--berry); font-weight: 900; text-align: right; }
+  .planner-note { font-size: 13px; font-weight: 700; color: #8a744e; margin-top: 8px; line-height: 1.45; }
+  #help-line { font-size: 12.5px; font-weight: 700; color: #8a744e; text-align: center; margin-top: 9px; }
+  #final-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: rgba(46, 33, 24, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  #final-card {
+    background: var(--paper);
+    border: 3px solid var(--gold);
+    border-radius: 18px;
+    padding: 28px 40px;
+    text-align: center;
+    max-width: 560px;
+  }
+  #final-card h2 { margin: 0 0 6px; font-size: 34px; color: #6b4423; letter-spacing: 2px; }
+  #final-score { font-size: 56px; font-weight: 900; color: #9a6b00; margin: 8px 0; }
+  #final-detail { font-size: 16px; font-weight: 700; color: #5d4a2f; line-height: 1.6; }
+  #restart-btn {
+    font: inherit;
+    font-size: 18px;
+    font-weight: 900;
+    margin-top: 16px;
+    background: linear-gradient(180deg, #57b368, #3f9e4d);
+    color: #fff;
+    border: 2px solid #2e7d3c;
+    border-radius: 12px;
+    padding: 10px 26px;
+    cursor: pointer;
+  }
+  .float-pop {
+    position: absolute;
+    font-weight: 900;
+    font-size: 17px;
+    color: #fff;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.55);
+    pointer-events: none;
+    z-index: 6;
+    animation: rise 0.9s ease-out forwards;
+  }
+  @keyframes rise {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-34px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <div id="garden-frame">
+    <div id="top-bar">
+      <div id="game-name">LOAM <span>AND</span> LANTERN</div>
+      <div id="season-line"></div>
+      <div id="weather-line"></div>
+    </div>
+    <div id="calendar-strip" aria-label="Season calendar"></div>
+    <div id="main-row">
+      <div id="beds-wrap">
+        <div id="beds-grid"></div>
+        <div id="tool-cursor"></div>
+        <div id="planner-card">
+          <h3>SEASON PLANNER — PLANT AHEAD OF THE BONUS</h3>
+          <div class="planner-row"><b>Sunberry</b><span>ripe in 2 watered nights</span><span>seed 4c · sells 14c</span><span class="planner-bonus">SPRING +60%</span></div>
+          <div class="planner-row"><b>Ember Pepper</b><span>ripe in 3 watered nights</span><span>seed 7c · sells 27c</span><span class="planner-bonus">SUMMER +60%</span></div>
+          <div class="planner-row"><b>Moonmelon</b><span>ripe in 5 watered nights</span><span>seed 12c · sells 58c</span><span class="planner-bonus">AUTUMN +60%</span></div>
+          <div class="planner-row"><b>Winter frost</b><span>crops grow every other night</span><span>all sales +25%</span><span class="planner-bonus">SELL LATE</span></div>
+          <div class="planner-note">Wet soil carries overnight. Two thirsty nights wither a crop. Rain soaks every bed for free — check tomorrow's forecast before spending energy.</div>
+        </div>
+      </div>
+      <div id="side-panel">
+        <div class="panel-card">
+          <h3>TOOLS IN HAND</h3>
+          <div class="tool-row" id="tool-row"></div>
+        </div>
+        <div class="panel-card">
+          <h3>SEED &amp; HARVEST INVENTORY</h3>
+          <div id="inventory-lines"></div>
+          <div class="inv-line"><span>COINS</span><span id="coins-line"></span></div>
+          <div class="inv-line"><span>ENERGY TODAY</span><span class="energy-pips" id="energy-pips"></span></div>
+          <button id="sell-btn" type="button">SELL HARVEST</button>
+        </div>
+        <div class="panel-card">
+          <h3>SEED SHOP</h3>
+          <div class="shop-row" id="shop-row"></div>
+        </div>
+        <button id="end-day-btn" type="button">END DAY — SLEEP</button>
+        <div class="panel-card">
+          <h3>GARDEN NOTES</h3>
+          <div id="garden-log"></div>
+        </div>
+      </div>
+    </div>
+    <div id="help-line">CLICK A BED TO USE THE TOOL IN HAND · KEYS 1-5 PICK TOOLS · SPACE ENDS THE DAY · WATERED SOIL CARRIES OVERNIGHT</div>
+    <div id="final-overlay">
+    <div id="final-card">
+      <h2>HARVEST FESTIVAL</h2>
+      <div id="final-score"></div>
+      <div id="final-detail"></div>
+      <button id="restart-btn" type="button">PLANT A NEW YEAR (R)</button>
+    </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
