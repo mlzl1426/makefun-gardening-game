@@ -209,6 +209,14 @@ export function setupShotGarden(state, name) {
     plantAt(state, 18, "sunberry", 1, 2);
     plantAt(state, 19, "pepper", 0, 1);
     plantAt(state, 20, "sunberry", 2, 1);
+    plantAt(state, 4, "sunberry", 2, 2);
+    plantAt(state, 5, "pepper", 1, 1);
+    plantAt(state, 9, "sunberry", 1, 2);
+    plantAt(state, 10, "moonmelon", 2, 2);
+    plantAt(state, 16, "sunberry", 0, 2);
+    plantAt(state, 17, "pepper", 2, 1);
+    plantAt(state, 21, "sunberry", 2, 2);
+    plantAt(state, 22, "moonmelon", 1, 1);
     state.log = ["Spring pays +60% for sunberries. Two are ripe now.", "Bed 8 is dry — the can is in hand."];
   } else if (name === "summer") {
     state.day = 10;
@@ -235,6 +243,12 @@ export function setupShotGarden(state, name) {
     plantAt(state, 16, "sunberry", 1, 2);
     plantAt(state, 19, "pepper", 1, 2);
     plantAt(state, 20, "moonmelon", 2, 1);
+    plantAt(state, 10, "pepper", 3, 2);
+    plantAt(state, 11, "sunberry", 2, 1);
+    plantAt(state, 17, "moonmelon", 3, 2);
+    plantAt(state, 18, "pepper", 2, 2);
+    plantAt(state, 21, "sunberry", 1, 1);
+    plantAt(state, 22, "pepper", 0, 2);
     state.log = ["Summer pays +60% for ember peppers.", "Rain is forecast tomorrow — save energy today."];
     state.weatherPlan[10] = "rain";
   } else if (name === "autumn") {
@@ -263,6 +277,11 @@ export function setupShotGarden(state, name) {
     plantAt(state, 16, "moonmelon", 5, 2);
     plantAt(state, 19, "pepper", 3, 2);
     plantAt(state, 20, "sunberry", 1, 1);
+    plantAt(state, 11, "moonmelon", 5, 2);
+    plantAt(state, 17, "sunberry", 2, 2);
+    plantAt(state, 18, "moonmelon", 3, 1);
+    plantAt(state, 21, "pepper", 1, 2);
+    plantAt(state, 22, "moonmelon", 4, 2);
     state.log = ["Autumn pays +60% for moonmelons.", "Plant melons now: 5 watered nights to ripe."];
   } else if (name === "final") {
     state.day = 28;
@@ -280,6 +299,21 @@ export function setupShotGarden(state, name) {
     plantAt(state, 6, "moonmelon", 4, 1);
     plantAt(state, 7, "sunberry", 2, 2);
     plantAt(state, 8, "pepper", 2, 2);
+    plantAt(state, 5, "moonmelon", 5, 2);
+    plantAt(state, 9, "sunberry", 2, 1);
+    plantAt(state, 10, "pepper", 3, 2);
+    plantAt(state, 11, "moonmelon", 5, 2);
+    plantAt(state, 12, "sunberry", 2, 2);
+    plantAt(state, 13, "pepper", 3, 1);
+    plantAt(state, 14, "moonmelon", 4, 2);
+    plantAt(state, 15, "sunberry", 1, 2);
+    plantAt(state, 16, "pepper", 3, 2);
+    plantAt(state, 17, "moonmelon", 5, 1);
+    plantAt(state, 18, "sunberry", 2, 2);
+    plantAt(state, 19, "pepper", 2, 2);
+    plantAt(state, 20, "moonmelon", 5, 2);
+    plantAt(state, 21, "sunberry", 2, 1);
+    plantAt(state, 22, "pepper", 3, 2);
     endDay(state);
   }
 }

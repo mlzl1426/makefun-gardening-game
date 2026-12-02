@@ -3,6 +3,34 @@
 import { CROPS, CROP_ORDER, SEASONS, TOTAL_DAYS, dayInSeason, seasonOfDay, sellValue, stageOf, weatherLabel } from "./crops.js";
 import { finalScore, harvestValue, weatherToday, weatherTomorrow } from "./garden.js";
 
+export function lanternSvg(size) {
+  return (
+    '<svg class="lantern" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/>' +
+    '<path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/>' +
+    '<rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/>' +
+    '<ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/>' +
+    '<ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/>' +
+    '<path d="M32 13 v38 M20 20 q12 6 24 0 M18 32 h28 M20 44 q12 -6 24 0" stroke="#d94f04" stroke-width="2" fill="none"/>' +
+    '<circle cx="32" cy="32" r="6" fill="#ffe9b0"/>' +
+    '<rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/>' +
+    '<path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg>'
+  );
+}
+
+function seasonIconSvg(key) {
+  if (key === "spring") {
+    return '<svg class="season-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56 C32 42 32 30 32 20" stroke="#2e7d3c" stroke-width="5" fill="none"/><ellipse cx="20" cy="26" rx="12" ry="6" fill="#57b368" transform="rotate(-30 20 26)"/><ellipse cx="44" cy="20" rx="12" ry="6" fill="#3f9e4d" transform="rotate(28 44 20)"/><circle cx="32" cy="14" r="6" fill="#ffb7c9"/></svg>';
+  }
+  if (key === "summer") {
+    return '<svg class="season-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="13" fill="#ffd166"/><g stroke="#e8a812" stroke-width="5" stroke-linecap="round"><path d="M32 4 v8 M32 52 v8 M4 32 h8 M52 32 h8 M12 12 l6 6 M46 46 l6 6 M52 12 l-6 6 M18 46 l-6 6"/></g></svg>';
+  }
+  if (key === "autumn") {
+    return '<svg class="season-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 C46 16 50 32 42 46 C36 56 24 56 20 44 C15 30 20 14 32 6 Z" fill="#e86a17"/><path d="M32 10 C30 26 30 40 32 58" stroke="#a34d00" stroke-width="3.5" fill="none"/><path d="M32 24 l10 -5 M31 36 l-9 -4 M32 46 l8 -3" stroke="#a34d00" stroke-width="2.5"/></svg>';
+  }
+  return '<svg class="season-icon" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#7ec8e3" stroke-width="5" stroke-linecap="round"><path d="M32 6 v52 M10 19 l44 26 M54 19 L10 45"/><path d="M32 6 l-7 8 M32 6 l7 8 M32 58 l-7 -8 M32 58 l7 -8"/></g></svg>';
+}
+
 function leavesSvg(color, tall) {
   const top = tall ? 18 : 30;
   return (
@@ -43,7 +71,7 @@ export function plantSvg(cropState) {
     '<path d="M8 74 q42 -8 84 0" stroke="rgba(0,0,0,0.22)" stroke-width="3" fill="none"/>' +
     '<path d="M8 82 q42 -8 84 0" stroke="rgba(0,0,0,0.18)" stroke-width="3" fill="none"/>';
   if (!cropState) {
-    return '<svg class="plant" width="106" height="90" viewBox="0 0 100 84">' + furrows + "</svg>";
+    return '<svg class="plant" width="122" height="102" viewBox="0 0 100 84">' + furrows + "</svg>";
   }
   const crop = CROPS[cropState.kind];
   const stage = stageOf(cropState);
@@ -71,7 +99,7 @@ export function plantSvg(cropState) {
   } else {
     body = leavesSvg(crop.leafColor, true) + fruitSvg(cropState.kind);
   }
-  return '<svg class="plant" width="106" height="90" viewBox="0 0 100 84">' + body + furrows + "</svg>";
+  return '<svg class="plant" width="122" height="102" viewBox="0 0 100 84">' + body + furrows + "</svg>";
 }
 
 export function toolIconSvg(tool) {
@@ -134,8 +162,9 @@ export function renderGarden(state, els) {
   const todayWeather = weatherToday(state);
   const tomorrowWeather = weatherTomorrow(state);
 
+  document.body.dataset.season = season.key;
   els.seasonLine.innerHTML =
-    season.name + " · DAY " + Math.min(state.day, TOTAL_DAYS) + " OF 28" +
+    seasonIconSvg(season.key) + " " + season.name + " · DAY " + Math.min(state.day, TOTAL_DAYS) + " OF 28" +
     ' <span class="bonus">' + season.note + "</span>";
   els.weatherLine.textContent =
     "TODAY: " + weatherLabel(todayWeather) + " · TOMORROW: " + tomorrowWeather.toUpperCase();
@@ -157,12 +186,13 @@ export function renderGarden(state, els) {
     const name = crop ? CROPS[crop.kind].name.toUpperCase() : "FALLOW";
     const dryFlag = bed.moisture === 0 && crop && !crop.withered ? ' <span class="dry-flag">THIRSTY</span>' : "";
     const ripeFlag = crop && stageOf(crop) === "ripe" ? ' <span class="ripe-flag">READY</span>' : "";
+    const ripeClass = crop && stageOf(crop) === "ripe" ? " ripe" : "";
     beds +=
-      '<button type="button" class="bed moisture-' + bed.moisture + '" data-bed="' + index + '">' +
+      '<button type="button" class="bed moisture-' + bed.moisture + ripeClass + '" data-bed="' + index + '">' +
       plantSvg(crop) +
       '<div class="bed-meta"><span>' + name + " · " + stageLabel(crop) + "</span><span>" +
       growthPips(crop) + "</span></div>" +
-      '<div class="bed-meta"><span>' + moistureLabel(bed.moisture) + dryFlag + ripeFlag + "</span><span>BED " +
+      '<div class="bed-meta meta-dim"><span>' + moistureLabel(bed.moisture) + dryFlag + ripeFlag + "</span><span>BED " +
       (index + 1) + "</span></div></button>";
   });
   els.bedsGrid.innerHTML = beds;

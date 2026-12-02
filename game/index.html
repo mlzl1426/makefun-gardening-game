@@ -47,8 +47,21 @@
     gap: 14px;
     flex-wrap: wrap;
   }
-  #game-name { font-size: 27px; font-weight: 900; letter-spacing: 2px; color: #6b4423; }
+  body[data-season="spring"] { background: linear-gradient(180deg, #a8dcf0 0%, #d9f2c4 55%, #f3e5c3 100%); }
+  body[data-season="summer"] { background: linear-gradient(180deg, #7ec8e3 0%, #ffe9a8 55%, #ffd98a 100%); }
+  body[data-season="autumn"] { background: linear-gradient(180deg, #f2c48d 0%, #f7d9a0 50%, #e8a869 100%); }
+  body[data-season="winter"] { background: linear-gradient(180deg, #cfe4f2 0%, #eaf3fa 55%, #ffffff 100%); }
+  body[data-season="autumn"] #garden-frame { border-color: #c98a3d; }
+  body[data-season="winter"] #garden-frame { border-color: #9fc3dd; }
+  #game-name { font-size: 27px; font-weight: 900; letter-spacing: 2px; color: #6b4423; display: flex; align-items: center; gap: 8px; }
   #game-name span { color: var(--leaf); }
+  .lantern { filter: drop-shadow(0 0 9px rgba(255, 184, 77, 0.85)); animation: sway 3.2s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  .lantern.slow { animation-duration: 4.1s; }
+  @keyframes sway { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+  .season-icon { width: 26px; height: 26px; vertical-align: -5px; }
+  #lantern-string { display: flex; justify-content: space-between; padding: 0 26px; margin: -4px 0 -8px; pointer-events: none; }
+  .bed.ripe { box-shadow: inset 0 0 0 3px #ffd166, 0 0 14px rgba(255, 209, 102, 0.75); }
+  .bed-meta.meta-dim { opacity: 0.78; font-size: 10.5px; }
   #season-line { font-size: 19px; font-weight: 800; color: #6b4423; }
   #season-line .bonus { color: var(--berry); }
   #weather-line { font-size: 15px; font-weight: 700; color: #33617d; }
@@ -228,20 +241,28 @@
     position: absolute;
     inset: 0;
     border-radius: 16px;
-    background: rgba(46, 33, 24, 0.62);
+    background: rgba(46, 33, 24, 0.45);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 20;
   }
   #final-card {
-    background: var(--paper);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(224, 69, 90, 0.35) 0 5px, transparent 6px),
+      radial-gradient(circle at 84% 14%, rgba(232, 168, 18, 0.4) 0 5px, transparent 6px),
+      radial-gradient(circle at 70% 82%, rgba(63, 158, 77, 0.35) 0 5px, transparent 6px),
+      radial-gradient(circle at 22% 86%, rgba(126, 200, 227, 0.4) 0 5px, transparent 6px),
+      radial-gradient(circle at 48% 8%, rgba(224, 69, 90, 0.3) 0 4px, transparent 5px),
+      var(--paper);
     border: 3px solid var(--gold);
     border-radius: 18px;
     padding: 28px 40px;
     text-align: center;
     max-width: 560px;
+    box-shadow: 0 0 44px rgba(255, 184, 77, 0.55);
   }
+  #final-lanterns { display: flex; justify-content: center; gap: 18px; margin-bottom: 4px; }
   #final-card h2 { margin: 0 0 6px; font-size: 34px; color: #6b4423; letter-spacing: 2px; }
   #final-score { font-size: 56px; font-weight: 900; color: #9a6b00; margin: 8px 0; }
   #final-detail { font-size: 16px; font-weight: 700; color: #5d4a2f; line-height: 1.6; }
@@ -276,13 +297,14 @@
 <body>
   <div id="garden-frame">
     <div id="top-bar">
-      <div id="game-name">LOAM <span>AND</span> LANTERN</div>
+      <div id="game-name"><svg class="lantern" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M20 20 q12 6 24 0 M18 32 h28 M20 44 q12 -6 24 0" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg>LOAM <span>AND</span> LANTERN<svg class="lantern slow" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M20 20 q12 6 24 0 M18 32 h28 M20 44 q12 -6 24 0" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg></div>
       <div id="season-line"></div>
       <div id="weather-line"></div>
     </div>
     <div id="calendar-strip" aria-label="Season calendar"></div>
     <div id="main-row">
       <div id="beds-wrap">
+        <div id="lantern-string" aria-hidden="true"><svg class="lantern" width="34" height="34" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M18 32 h28" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg><svg class="lantern slow" width="34" height="34" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M18 32 h28" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg><svg class="lantern" width="34" height="34" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M18 32 h28" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg><svg class="lantern slow" width="34" height="34" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M18 32 h28" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg></div>
         <div id="beds-grid"></div>
         <div id="tool-cursor"></div>
         <div id="planner-card">
@@ -320,6 +342,7 @@
     <div id="help-line">CLICK A BED TO USE THE TOOL IN HAND · KEYS 1-5 PICK TOOLS · SPACE ENDS THE DAY · WATERED SOIL CARRIES OVERNIGHT</div>
     <div id="final-overlay">
     <div id="final-card">
+      <div id="final-lanterns" aria-hidden="true"><svg class="lantern" width="44" height="44" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M18 32 h28" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg><svg class="lantern slow" width="52" height="52" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M18 32 h28" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg><svg class="lantern" width="44" height="44" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="rgba(255,190,80,0.30)"/><path d="M32 2 v8" stroke="#8a5a33" stroke-width="3"/><rect x="24" y="9" width="16" height="5" rx="2" fill="#8a5a33"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="#ffb84d"/><ellipse cx="32" cy="32" rx="17" ry="19" fill="none" stroke="#d94f04" stroke-width="2.5"/><path d="M32 13 v38 M18 32 h28" stroke="#d94f04" stroke-width="2" fill="none"/><circle cx="32" cy="32" r="6" fill="#ffe9b0"/><rect x="25" y="50" width="14" height="4" rx="2" fill="#8a5a33"/><path d="M28 54 v7 M32 54 v8 M36 54 v7" stroke="#d94f04" stroke-width="2"/></svg></div>
       <h2>HARVEST FESTIVAL</h2>
       <div id="final-score"></div>
       <div id="final-detail"></div>
